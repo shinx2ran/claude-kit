@@ -3,46 +3,79 @@
 ## Daily use
 
 1. Start a session on an app that has the kit installed.
-2. Check the model shows Fable. Send `/advisor off` once per session if you have ever set an advisor.
-3. Describe the task. Each task ends with a one-line routing note, for example:
+2. Pick the model for the session, which is the orchestrator:
+   - **Opus** for routine build days, and whenever your Fable limit is close. In the December 2026 checks it followed the routing rules exactly as Fable did. In the cost model it comes out cheaper, and it uses none of your Fable limit.
+   - **Fable** when the hard part is deciding what to build, or finding a bug whose cause nobody knows.
+   - Not Sonnet or Haiku, by your own rule. The checks did not show Sonnet failing on small tasks; the rule is a safety margin for larger and vaguer work, which the checks could not cover.
+3. Leave effort at its default (medium). Use `/effort high` for one hard investigation. Keep ultracode off; see "Workflows and ultracode" below.
+4. Describe the task. Each task ends with two lines, one saying where the work is and one saying who did what:
+   `Where: branch claude/brand-filter · pushed · pull request #12 open · not in main yet. Say "merge" to make it live.`
    `Routing: Explore ×2 (haiku) · worker (sonnet, 1 retry) · reviewer: 1 real issue · redone on main: none`
+5. One task per session where you can, and `/clear` between unrelated tasks. A long conversation is re-read on every turn, so old tasks keep costing. After a long pause the saved copy of the conversation expires, and the next message re-reads all of it at the full price.
 
 For database changes, use a permission mode that asks before acting. In an auto-approve mode, the approval step for database changes disappears.
 
-## Test cases
+## Prices behind the seats
 
-Run these on a branch. Each checks one part of the routing rules.
+List prices per million tokens, read from Anthropic's pricing page on 8 Dec 2026. They change; check the page before relying on them.
 
-| # | Ask | Should happen | Fails if |
+| Model | Fresh input | Output | Reading the cached conversation |
 |---|---|---|---|
-| 1 | "Where is X calculated, and where is Y updated?" | One Explore (Haiku) answers both, with file and line references | Several Explore runs, or Fable re-reads whole files |
-| 2 | "Change the footer text on one screen" | No agent; Fable makes the edit | Any agent starts for a one-line job |
-| 3 | "Add a filter-by-brand dropdown to the stock list" | Explore, then worker (Sonnet), then test-runner; no reviewer | Fable writes the code itself |
-| 4 | A change to money or stock logic | Worker at high effort, Opus reviewer, Fable shows a worked example | The example is wrong, or the review is skipped |
-| 5 | "Translate all button labels on one screen to Bahasa Indonesia" | repeater (Haiku, low) | Worker or Fable does it |
-| 6 | "How do I do X with our framework?" | docs-researcher answers with version and sources | Fable reads web pages itself |
-| 7 | "X gives wrong totals. Find out why." | Fable investigates; a worker starts only after the cause is known | A worker starts fixing before the cause is known |
+| Fable 5.2 | $8 | $40 | $0.20 |
+| Opus 5.5 | $4 | $20 | $0.20 |
+| Sonnet 5.5 | $2 | $10 | $0.10 |
+| Haiku 5.5 | $0.10 | $0.50 | $0.01 |
 
-Most valuable test: on a branch, plant a small rounding bug in a price calculation and ask for a review. You know the right answer in advance, so it shows whether the review catches money errors.
+Three things follow from this table:
+
+- What an orchestrator **writes** (briefs, replies, thinking) and what it reads **for the first time** (files, logs, reports) is what costs. Re-reading the conversation so far is cheap while its saved copy is fresh, and then costs the same on Fable as on Opus. The saved copy expires after a pause (the documentation's example shows one hour for the main conversation; agents' copies last five minutes by default). After that, everything is read again at the fresh-input price.
+- Haiku is so cheap that a second try on Haiku costs almost nothing. The risk with Haiku is a wrong answer, not the price. That is why its findings are treated as leads.
+- Haiku's price is five times higher on any request that carries more than 100,000 tokens. Haiku jobs should stay small: one question set, one command set, one pattern.
+
+On a subscription you don't pay these prices directly, but usage limits follow the same pattern: heavier models use up the limit faster.
+
+## Workflows and ultracode
+
+Ultracode is a Claude Code setting. With it on, the session plans a dynamic workflow (a script that runs many agents) for every substantial task, and those agents run on the session's model unless the script names another one. On Fable, that is the most expensive way to do routine work.
+
+With the kit:
+
+- Keep ultracode off for everyday work. The kit's rules tell the session not to start a workflow on its own.
+- A workflow is still the right tool for a true fan-out: the same step over dozens of files. Ask for it in words ("use a workflow to ..."). The rules then make the session tell you how many agents it will start and give every stage a kit agent or a cheap model.
+- This part of the rules has only been tested on paper. Watch the first real workflow in `/workflows` and stop it if the agents are not on the models you expect.
+
+## Test the kit
+
+`tests/README.md` describes the checks and how to run them. In short:
+
+| Check | Cost | Run it when |
+|---|---|---|
+| `python3 tests/check_kit.py` | Nothing | After any edit to the kit |
+| Routing scenarios (`tests/routing/`) | One short session per model | After editing a rules file |
+| Agent cases (`tests/agent-cases/`) | One short session per case | After editing an agent file |
+| Cost model (`tests/benchmark/simulate.py`) | Nothing | When prices change, or to compare a new way of working |
+| `/doctor prompt-audit` inside a Claude Code session | A little | Now and then; it is Claude Code's own audit of instruction files |
+
+After the kit is installed in an app, the quickest live check is to ask in a new session: "Which subagent types can you use, and which model does each run on?" You should see the seven agents.
 
 ## Tuning
 
 | What you see | Likely cause | Try this |
 |---|---|---|
-| Fable re-opens files after Explore, or Explore misses things | Haiku is too weak for this code | In `explore.md`, set `effort: high`. If still weak, `model: sonnet`. |
+| The session re-opens files after Explore, or Explore misses things | Haiku is too weak for this code | In `explore.md`, set `effort: high`. If still weak, `model: sonnet`. |
 | test-runner quotes errors that don't match the real output | Haiku misreads long logs | In `test-runner.md`, set `model: sonnet`. |
 | repeater skips many items or makes wrong edits | Low effort is too little for this pattern | In `repeater.md`, set `effort: medium`. If still wrong, send that kind of job to `worker`. |
-| The worker often fails or gets blocked | Briefs are too thin, or tasks too big | Ask Fable to show the last brief. Fix the brief first; then try `effort: high` in `worker.md`. |
+| The worker often fails or gets blocked | Briefs are too thin, or tasks too big | Ask the session to show the last brief. Fix the brief first; then try `effort: high` in `worker.md`. |
 | The reviewer finds nothing real in 5 or more reviews | Paying for checks you don't need | In `model-routing.md`, use the reviewer only for money and stock logic. |
-| Opus escalations rarely succeed | The Opus step adds cost without saving Fable turns | Remove the Opus step from the escalation ladder. |
-| Lots of agents for tiny jobs | Startup overhead eats the savings | Change "one or two lookups" to "up to three lookups". |
-| Fable does searches itself on bulky jobs | Rules not loaded, or ignored | Run `/context` and look for `model-routing.md` under Memory files. |
+| Opus escalations rarely succeed | The Opus step adds cost without saving orchestrator turns | Remove the Opus step from "When an agent fails". |
+| Lots of agents for tiny jobs | Startup overhead eats the savings | In `model-routing.md`, change "one or two lookups" to "up to three lookups". |
+| The session does bulky searches itself | Rules not loaded, or ignored | Run `/context` and look for the three rules files under Memory files. |
 | An agent's report is marked partial | Its turn limit is too low | Raise `maxTurns` in that agent's file. |
-| Usage is still high overall | The main session's own turns dominate | Lower Fable's effort to Medium, or test Mode B. |
+| Usage is still high overall | The orchestrator's own turns dominate | Use Opus as the orchestrator for routine days, and `/clear` between tasks. |
 
-Starting guesses to tune: up to 3 agents in parallel; reviewer for 4 or more files or about 150 lines; two tries before moving a job up a level; 20 to 40 turns for the capped agents; the effort level in each agent file.
+Starting guesses to tune: up to 3 agents in parallel; reviewer for 4 or more files or about 150 lines; two tries before moving a job up a step; 20 to 40 turns for the capped agents; the effort level in each agent file.
 
-After changing a file in `kit/`, re-run the install message in each app.
+After changing a file in `kit/`: run `python3 tests/check_kit.py`, raise the number in `kit/VERSION`, and re-run the install message in each app.
 
 ## Supabase agent (optional)
 
@@ -54,11 +87,9 @@ After changing a file in `kit/`, re-run the install message in each app.
 
 Point it at a test project first. Don't also turn on the claude.ai Supabase connector in those sessions; it has full access to every project and bypasses db-agent's limits. This agent's connection has not been tested yet.
 
-## Mode B: an alternative to test
+## Not tested yet
 
-Sonnet runs the session and calls Fable as an advisor only at decision points. Anthropic documents this pairing as usually cheaper than running the stronger model throughout.
-
-1. `/model sonnet`
-2. `/advisor fable`
-
-The same agents and rules apply; `model-routing.md` tells a non-Fable main session to consult the advisor before keep-list work and before sign-off. The advisor is experimental, and each call reads the whole conversation, so use `/clear` between unrelated tasks. To compare fairly, run the same two or three real tasks in each mode.
+- **Opus with a Fable advisor.** With Opus running the session, `/advisor fable` lets it consult Fable at decision points. Each consultation re-reads the whole conversation at Fable's rate, the feature is experimental, and on some plans a Fable advisor is billed to usage credits. It may suit long sessions where only a few moments need Fable.
+- **Blocking more agent types.** Adding `Agent(Plan)` and `Agent(claude)` to `permissions.deny` in `kit/settings.json` would lock out the two built-in agents that run on the session's model, the same way forks are blocked. The rules already tell the session not to use them.
+- **Branch protection on GitHub.** The rule "never work directly on the default branch" is an instruction. To make it a lock, turn on branch protection for each app's default branch in GitHub (require a pull request; no approvals needed). Merging on your word should still work, but this has not been tried.
+- **The Supabase agent's two-step approval.** `db-agent` now reports the exact SQL and waits; the session shows it to you and tells `db-agent` to apply it only after your yes. Written, not run: the agent's connection has never been tested.
