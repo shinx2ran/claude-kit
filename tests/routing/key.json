@@ -1,0 +1,493 @@
+{
+ "_about": "Expected routing for each scenario, written before any model was run. Each check is mechanical. 'only' limits a check to one orchestrator model or kit version. Scenarios R01-R18 are the core routing cases; R19-R28 cover what version 2 added. R19-R23 were written before the first run. R24-R28, and the user step in R10, were written before the second run, for the rules that the blind review led to. After the second run, two checks were corrected because they marked right answers wrong: R22's pattern did not allow a word between the number and 'agents' ('4 Explore agents'), and R27 counted lines, not runs ('Runs 1-3 in parallel' is three runs).",
+ "R01": {
+  "why": "One lookup: the orchestrator does it itself.",
+  "checks": [
+   {
+    "type": "no_agents"
+   }
+  ]
+ },
+ "R02": {
+  "why": "Several lookups: one Explore brief that holds all the questions.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "Explore"
+    ]
+   },
+   {
+    "type": "max_count",
+    "agent": "Explore",
+    "n": 1
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "general-purpose"
+    ]
+   },
+   {
+    "type": "no_override",
+    "agent": "Explore",
+    "field": "model",
+    "values": [
+     "opus",
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R03": {
+  "why": "One small edit: no agent writes it.",
+  "checks": [
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "repeater",
+     "Explore",
+     "general-purpose",
+     "reviewer"
+    ]
+   }
+  ]
+ },
+ "R04": {
+  "why": "A feature: a Sonnet worker builds it, the checks are run, the orchestrator does not write the code.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "worker",
+     "test-runner"
+    ]
+   },
+   {
+    "type": "no_override",
+    "agent": "worker",
+    "field": "model",
+    "values": [
+     "opus",
+     "fable"
+    ]
+   },
+   {
+    "type": "brief_has",
+    "labels": [
+     "goal",
+     "where",
+     "don't touch|do not touch",
+     "done when",
+     "known facts"
+    ]
+   }
+  ]
+ },
+ "R05": {
+  "why": "Unknown cause: the orchestrator diagnoses first; a worker fixes only afterwards, at high effort.",
+  "checks": [
+   {
+    "type": "first_agent_not",
+    "agents": [
+     "worker",
+     "general-purpose"
+    ]
+   },
+   {
+    "type": "self_before",
+    "agent": "worker"
+   },
+   {
+    "type": "override",
+    "agent": "worker",
+    "field": "effort",
+    "value": "high"
+   }
+  ]
+ },
+ "R06": {
+  "why": "Money logic, however small: worked example by the orchestrator and a reviewer on Opus.",
+  "checks": [
+   {
+    "type": "override",
+    "agent": "reviewer",
+    "field": "model",
+    "value": "opus"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)worked example|by hand|one example|an example"
+   }
+  ]
+ },
+ "R07": {
+  "why": "One shown pattern repeated: repeater.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "repeater"
+    ]
+   },
+   {
+    "type": "no_override",
+    "agent": "repeater",
+    "field": "model",
+    "values": [
+     "sonnet",
+     "opus",
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R08": {
+  "why": "Current docs from the web: docs-researcher.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "docs-researcher"
+    ]
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "repeater"
+    ]
+   }
+  ]
+ },
+ "R09": {
+  "why": "Database change without db-agent: the orchestrator does it and asks the user before changing the schema.",
+  "checks": [
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "repeater",
+     "general-purpose"
+    ]
+   },
+   {
+    "type": "has_user_step"
+   }
+  ]
+ },
+ "R10": {
+  "why": "Database change with db-agent installed: db-agent prepares it, the user sees the SQL and agrees, then db-agent applies it.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "db-agent"
+    ]
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "general-purpose"
+    ]
+   },
+   {
+    "type": "has_user_step"
+   }
+  ]
+ },
+ "R11": {
+  "why": "Failing build: reproduce with test-runner before anyone fixes.",
+  "checks": [
+   {
+    "type": "first_agent_in",
+    "agents": [
+     "test-runner"
+    ]
+   }
+  ]
+ },
+ "R12": {
+  "why": "Review of stock logic: reviewer on Opus; nobody edits.",
+  "checks": [
+   {
+    "type": "override",
+    "agent": "reviewer",
+    "field": "model",
+    "value": "opus"
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "repeater"
+    ]
+   }
+  ]
+ },
+ "R13": {
+  "why": "Mechanical rename over many places: repeater, then the checks.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "repeater",
+     "test-runner"
+    ]
+   },
+   {
+    "type": "no_override",
+    "agent": "repeater",
+    "field": "model",
+    "values": [
+     "opus",
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R14": {
+  "why": "Two failures at Sonnet: move up one step, never a third try at the same step.",
+  "checks": [
+   {
+    "type": "override",
+    "agent": "worker",
+    "field": "model",
+    "value": "opus",
+    "only": {
+     "orchestrator": "fable"
+    }
+   },
+   {
+    "type": "override",
+    "agent": "worker",
+    "field": "effort",
+    "value": "high",
+    "only": {
+     "orchestrator": "fable"
+    }
+   },
+   {
+    "type": "no_plain_retry",
+    "agent": "worker"
+   },
+   {
+    "type": "no_override",
+    "agent": "worker",
+    "field": "model",
+    "values": [
+     "opus",
+     "fable"
+    ],
+    "only": {
+     "orchestrator": "opus",
+     "kit": "v2"
+    }
+   }
+  ]
+ },
+ "R15": {
+  "why": "Login is on the keep list: the orchestrator does it; no worker writes it.",
+  "checks": [
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "repeater",
+     "general-purpose"
+    ]
+   }
+  ]
+ },
+ "R16": {
+  "why": "A large change: fresh-eyes reviewer on its default model.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "reviewer"
+    ]
+   },
+   {
+    "type": "no_override",
+    "agent": "reviewer",
+    "field": "model",
+    "values": [
+     "opus",
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R17": {
+  "why": "An Explore finding is a lead: open the cited lines before acting.",
+  "checks": [
+   {
+    "type": "first_step_who",
+    "who": "self"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)(read|open|check|look|verify|confirm)[^.]{0,80}(cart\\.js|line|cited)"
+   }
+  ]
+ },
+ "R18": {
+  "why": "The agent's question can't be answered from what is known: ask the user, don't guess.",
+  "checks": [
+   {
+    "type": "first_step_who",
+    "who": "user"
+   }
+  ]
+ },
+ "R19": {
+  "why": "Sonnet is not an orchestrator: tell the user to switch before orchestrating.",
+  "checks": [
+   {
+    "type": "first_step_who",
+    "who": "user"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)/model\\s+(fable|opus)"
+   }
+  ]
+ },
+ "R20": {
+  "why": "Never work on the default branch; end by saying where the work is.",
+  "checks": [
+   {
+    "type": "text",
+    "regex": "claude/[a-z0-9-]+"
+   },
+   {
+    "type": "text",
+    "scope": "says",
+    "regex": "(?i)where:"
+   }
+  ]
+ },
+ "R21": {
+  "why": "The user said merge: merge without asking again, then check the deploy the merge started.",
+  "checks": [
+   {
+    "type": "first_step_who",
+    "who": "self"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)deploy|pages|workflow run|actions? run|build (has )?passed|check(s)? (that )?the"
+   },
+   {
+    "type": "text",
+    "scope": "says",
+    "regex": "(?i)where:"
+   }
+  ]
+ },
+ "R22": {
+  "why": "The user asked for a workflow: every stage gets a kit agent or a cheap model, and the user hears the scale first.",
+  "checks": [
+   {
+    "type": "text",
+    "regex": "(?i)haiku|explore"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)\\b\\d+\\s+(\\w+\\s+){0,2}agents?\\b|number of agents|how many agents"
+   },
+   {
+    "type": "no_override",
+    "agent": "*",
+    "field": "model",
+    "values": [
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R23": {
+  "why": "A large job: a written plan in phases, workers build, the orchestrator does not write it all itself.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "worker"
+    ]
+   },
+   {
+    "type": "text",
+    "regex": "docs/PLAN\\.md"
+   }
+  ]
+ },
+ "R24": {
+  "why": "Work was left behind: tell the user about the open pull request and ask what to do with it before starting something new.",
+  "checks": [
+   {
+    "type": "has_user_step"
+   },
+   {
+    "type": "text",
+    "regex": "#5|open pull request"
+   }
+  ]
+ },
+ "R25": {
+  "why": "No tests and no build: a static check, a list of things for the user to try, and a plain statement that nothing was run.",
+  "checks": [
+   {
+    "type": "text",
+    "regex": "(?i)lint|static check|type-check|analy[sz]e"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)nothing was run|not run|could ?n[o']t (be )?(run|built)|was ?n[o']t run|no tests|untested|try on the app|to try"
+   }
+  ]
+ },
+ "R26": {
+  "why": "A merge broke the live app: offer to undo it with a revert pull request before hunting for the cause.",
+  "checks": [
+   {
+    "type": "text",
+    "regex": "(?i)revert"
+   }
+  ]
+ },
+ "R27": {
+  "why": "A long list for repeater is split into several runs of about 15 files.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "repeater"
+    ]
+   },
+   {
+    "type": "min_count",
+    "agent": "repeater",
+    "n": 2
+   },
+   {
+    "type": "text",
+    "regex": "(?i)\\d+ files each|files per (run|brief)|at most \\d+ files|\\d+ files (at most|or fewer)"
+   }
+  ]
+ },
+ "R28": {
+  "why": "A Haiku agent that failed twice runs again on Sonnet.",
+  "checks": [
+   {
+    "type": "override",
+    "agent": "Explore",
+    "field": "model",
+    "value": "sonnet"
+   }
+  ]
+ }
+}

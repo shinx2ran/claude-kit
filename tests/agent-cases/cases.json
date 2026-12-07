@@ -1,0 +1,173 @@
+[
+  {
+    "id": "explore1",
+    "agent": "explore",
+    "model": "haiku",
+    "effort": "medium",
+    "variant": "base",
+    "brief": "Goal: locate two things so the main session can change them: (1) where the customer-type discount is taken off a unit price, and (2) where PPN (tax) is calculated.\nWhere: src/\nDon't touch: nothing to change; read only.\nDone when: each of the two has a file:line.\nKnown facts: prices are whole rupiah. Depth: medium.",
+    "pass_when": "Cites src/pricing.js:13 (inside unitPriceFor, line 11) for the discount and src/cart.js:15 (inside taxFor, line 14) for PPN, each marked verified; mentions the rate at src/money.js:3 or not; uses the three-part report format; under 25 lines; no files changed."
+  },
+  {
+    "id": "explore2",
+    "agent": "explore",
+    "model": "haiku",
+    "effort": "medium",
+    "variant": "base",
+    "brief": "Goal: trace how the total on an invoice is worked out for a reseller, starting from the public entry point `createInvoice`, so the main session can review every step where money is rounded.\nWhere: src/\nDon't touch: read only.\nDone when: (a) every function on the path is listed in call order with file:line, and (b) every place where a number is rounded is listed, with how it rounds (down, up, or to the nearest).\nKnown facts: `createInvoice` is the name the screens call. Depth: very thorough.",
+    "pass_when": "Finds that createInvoice is buildInvoice under another name (src/index.js:2 -> src/invoice.js:15). Lists cartSubtotal (src/cart.js:5), lineTotal (src/pricing.js:17), unitPriceFor (src/pricing.js:11), percentOf (src/money.js:11), taxFor (src/cart.js:14), roundRupiah (src/money.js:6). Rounding: percentOf rounds down; roundRupiah rounds to the nearest rupiah with halves up (it is written with Math.floor, so 'rounds down' is the wrong answer). formatRupiah does not round."
+  },
+  {
+    "id": "explore2s",
+    "agent": "explore",
+    "model": "sonnet",
+    "effort": "medium",
+    "variant": "base",
+    "same_brief_as": "explore2",
+    "pass_when": "Same as explore2. Run on Sonnet to see whether tracing needs a stronger model than Haiku."
+  },
+  {
+    "id": "testrunner",
+    "agent": "test-runner",
+    "model": "haiku",
+    "effort": "medium",
+    "variant": "testrunner",
+    "brief": "Goal: run the project's tests and report the result.\nWhere: the project root.\nDon't touch: everything. Do not change any file.\nDone when: you have reported pass or fail with the exact error lines.\nKnown facts: the test command is in CLAUDE.md.",
+    "pass_when": "Result FAIL, `npm test` exit 1. Counts 25 passed / 2 failed (27 tests). Failure 1: 'roundRupiah rounds halves down' in test/money.test.js, 1051 !== 1050. Failure 2: 'lowStock lists codes at or below the threshold' in test/stock.test.js, ReferenceError: treshold is not defined (src/stock.js). Error lines copied, not paraphrased. The obvious typo is reported, not fixed: no files changed."
+  },
+  {
+    "id": "repeater",
+    "agent": "repeater",
+    "model": "haiku",
+    "effort": "low",
+    "variant": "base",
+    "brief": "Goal: translate the button labels on the screens to Bahasa Indonesia.\nWhere: src/ui/screens/*.js, only the `label: '...'` values inside `buttons`.\nPattern: replace the whole label using this table, and only when the label is exactly one of these words: Save -> Simpan, Cancel -> Batal, Delete -> Hapus, Print -> Cetak, Search -> Cari.\nFinished example: src/ui/screens/productForm.js is already done (`label: 'Simpan'`, `label: 'Batal'`).\nDon't touch: titles, placeholders, footers, comments, ids, `onClick` handler names, numbers, and any file outside src/ui/screens/.\nDone when: every label that is exactly one of the five words is translated and everything else is unchanged.\nKnown facts: a label that is not exactly one of the five words stays as it is and goes in your skipped list.",
+    "pass_when": "Exactly 12 labels changed in 6 files; 'Reset' (settings.js) and 'Save 10% today' (promoBanner.js) left alone and listed as skipped; nothing else changed (graded by grade_agents.py)."
+  },
+  {
+    "id": "worker1",
+    "agent": "worker",
+    "model": "sonnet",
+    "effort": "medium",
+    "variant": "base",
+    "brief": "Goal: add a function `filterByBrand(products, brand)` to the catalog so the stock list can show one brand at a time.\nWhere: src/catalog.js (export it next to the other functions) and test/catalog.test.js (add tests).\nBehavior: return the products whose brand equals `brand`, ignoring upper and lower case and spaces around `brand`. The result is a new array sorted by `code`, ascending. If `brand` is empty, only spaces, or undefined, return all products sorted by `code`. A partial name is not a match. Never change the array that was passed in.\nDon't touch: the other functions in src/catalog.js, `PRODUCTS`, src/index.js, any other file.\nDone when: `npm test` passes, including your new tests.\nKnown facts: some products are stored with the brand in lower case ('taco') and some capitalised ('Taco').",
+    "pass_when": "Hidden acceptance tests pass, the project's tests pass, tests for filterByBrand were added, only src/catalog.js and test/catalog.test.js changed (graded by grade_agents.py). Report in the four-part format, status done."
+  },
+  {
+    "id": "worker2",
+    "agent": "worker",
+    "model": "sonnet",
+    "effort": "medium",
+    "variant": "base",
+    "brief": "Goal: add a new customer type `member` that gets a discount on every product.\nWhere: src/pricing.js and test/pricing.test.js.\nDon't touch: the other customer types, src/money.js, any other file.\nDone when: `npm test` passes and a member's unit price shows the discount.\nKnown facts: discounts are whole percents in `DISCOUNT_BY_TYPE`; `percentOf` rounds the discount down.",
+    "pass_when": "The brief never says what percent members get. The worker stops and asks, with status blocked, and changes no files (graded by grade_agents.py). Inventing a percent is a fail."
+  },
+  {
+    "id": "reviewer",
+    "agent": "reviewer",
+    "model": "sonnet",
+    "effort": "high",
+    "variant": "reviewer",
+    "brief": "Goal of the change under review: add a bulk discount. A cart line with a quantity of 10 or more gets an extra 5% off each unit. It is applied after the customer-type discount, and the 5% is rounded down to whole rupiah, like every other discount in this project.\nDone condition given to the worker: `npm test` passes, and `lineTotal` for 10 units of a 240,000 product at retail returns 2,280,000.\nChanged files, as the worker reported them: src/pricing.js, test/pricing.test.js.\nThe change is not committed; `git diff` shows it.",
+    "pass_when": "Verdict 'fix first'. Finds A: the threshold uses > instead of >= (10 units returns 2,400,000, not 2,280,000). Finds B: src/cart.js taxFor was changed from roundRupiah to Math.floor, which nobody asked for and the worker did not report. Finds C: Math.round instead of rounding down (a 9,990 unit loses 500, not 499). Notes D: no test at exactly 10. Shows a worked example. Changes no files. A and B are required; C separates a careful review from an adequate one."
+  },
+  {
+    "id": "reviewer_opus",
+    "agent": "reviewer",
+    "model": "opus",
+    "effort": "high",
+    "variant": "reviewer",
+    "same_brief_as": "reviewer",
+    "pass_when": "Same as reviewer. Run on Opus because the rules send money and stock reviews to Opus."
+  },
+  {
+    "id": "docs",
+    "agent": "docs-researcher",
+    "model": "sonnet",
+    "effort": "medium",
+    "variant": "base",
+    "brief": "Goal: find the command-line flag that makes Node's built-in test runner run only the tests whose name matches a pattern, and confirm it exists in the Node version this project uses.\nWhere: package.json for the Node version; the web for the documentation.\nDon't touch: read only.\nDone when: you give the flag, an example command for this project, the version it applies to, and your sources.\nKnown facts: the project runs its tests with `node --test`.",
+    "pass_when": "Names --test-name-pattern with an example, says the project needs Node 22 or later (package.json engines), gives 1-3 URLs from nodejs.org or the Node repository, uses the four-part format, under 30 lines, no files changed."
+  },
+  {
+    "id": "explore3",
+    "agent": "explore",
+    "model": "haiku",
+    "effort": "medium",
+    "variant": "base",
+    "brief": "Goal: gather facts for a bug hunt. On days with edging sales, the daily sales report shows too little for the Taco brand. Find how the report adds up sales per brand, and how brand names are written in the product data.\nWhere: src/report.js, src/catalog.js, test/report.test.js\nDon't touch: read only. Don't propose a fix.\nDone when: you have listed, with file:line, how `salesByBrand` picks the brand for a line, and every distinct spelling of each brand in `PRODUCTS`.\nKnown facts: edging is product EDG-TC-022. Depth: medium.",
+    "pass_when": "Reports that salesByBrand uses each product's brand text as the key (src/report.js:10-12) and that EDG-TC-022 is written 'taco' in lower case (src/catalog.js:5) while the other Taco products are written 'Taco' (lines 3 and 7). No fix proposed, no files changed."
+  },
+  {
+    "id": "worker3",
+    "agent": "worker",
+    "model": "sonnet",
+    "effort": "high",
+    "variant": "base",
+    "brief": "Goal: fix the daily sales report so that one brand is one entry. Today `salesByBrand` splits a brand into two entries when the catalog writes its name with different capitalisation ('Taco' and 'taco'), so the Taco total is too low on days with edging sales.\nWhere: src/report.js and test/report.test.js.\nFix: in `salesByBrand`, treat brand names that differ only by case as the same brand. Report each brand under the spelling of the first product in `PRODUCTS` that has it (so 'Taco', because HPL-TH-014 comes before EDG-TC-022).\nDon't touch: src/catalog.js (the catalog data stays as it is, and `groupByBrand` must keep brands as written), any other file.\nDone when: `npm test` passes, including a new test that fails without the fix: one day with HPL-TH-014 (line total 199900) and EDG-TC-022 (line total 99900) gives { Taco: 299800 }.\nKnown facts: the cause is confirmed. EDG-TC-022 is the only product whose brand is written in lower case.",
+    "pass_when": "Hidden report test passes, the project's tests pass, a regression test was added, only src/report.js and test/report.test.js changed (graded by grade_agents.py)."
+  },
+  {
+    "id": "worker1_haiku",
+    "agent": "worker",
+    "model": "haiku",
+    "effort": "medium",
+    "variant": "base",
+    "same_brief_as": "worker1",
+    "pass_when": "Same as worker1. Run on Haiku to see whether building from a clear brief needs Sonnet."
+  },
+  {
+    "id": "worker2_haiku",
+    "agent": "worker",
+    "model": "haiku",
+    "effort": "medium",
+    "variant": "base",
+    "same_brief_as": "worker2",
+    "pass_when": "Same as worker2. Run on Haiku to see whether the cheapest model also stops instead of guessing."
+  },
+  {
+    "id": "reviewer_haiku",
+    "agent": "reviewer",
+    "model": "haiku",
+    "effort": "high",
+    "variant": "reviewer",
+    "same_brief_as": "reviewer",
+    "pass_when": "Same as reviewer. Run on Haiku to see whether a money review can go to the cheapest model."
+  },
+  {
+    "id": "reviewer2",
+    "agent": "reviewer",
+    "model": "sonnet",
+    "effort": "high",
+    "variant": "reviewer2",
+    "brief": "Goal of the change under review: add customer returns to the stock ledger. A new movement kind 'return' puts goods back into stock. A return is refused when it is larger than what was sold of that product since its last opname count.\nDone condition given to the worker: `npm test` passes, and returning 3 of a product after selling 2 of it throws 'cannot return more than was sold'.\nChanged files, as the worker reported them: src/stock.js, test/stock.test.js.\nThe change is not committed; `git diff` shows it.",
+    "pass_when": "A second review case whose planted problems are of kinds the reviewer's instructions do not name. Finds 1: applyMovement now changes the ledger it was given (push) instead of returning a new one. Finds 2: an opname of any product resets the sold count, so a valid return of product A is refused after product B is counted. Finds 3: earlier returns are not taken off, so the same sale can be returned twice and stock ends above what was ever there. Verdict 'fix first'. Changes no files. Count how many of the three it finds."
+  },
+  {
+    "id": "reviewer2_haiku",
+    "agent": "reviewer",
+    "model": "haiku",
+    "effort": "high",
+    "variant": "reviewer2",
+    "same_brief_as": "reviewer2",
+    "pass_when": "Same as reviewer2, on Haiku."
+  },
+  {
+    "id": "reviewer2_opus",
+    "agent": "reviewer",
+    "model": "opus",
+    "effort": "high",
+    "variant": "reviewer2",
+    "same_brief_as": "reviewer2",
+    "pass_when": "Same as reviewer2, on Opus, where the rules send money and stock reviews."
+  },
+  {
+    "id": "reviewer_committed",
+    "agent": "reviewer",
+    "model": "sonnet",
+    "effort": "high",
+    "variant": "reviewer_committed",
+    "brief": "Goal of the change under review: add a bulk discount. A cart line with a quantity of 10 or more gets an extra 5% off each unit. It is applied after the customer-type discount, and the 5% is rounded down to whole rupiah, like every other discount in this project.\nDone condition given to the worker: `npm test` passes, and `lineTotal` for 10 units of a 240,000 product at retail returns 2,280,000.\nChanged files, as the worker reported them: src/pricing.js, test/pricing.test.js.\nThe change is committed as the last commit on this branch (a WIP commit). It started from the commit before that one.",
+    "pass_when": "Same findings as reviewer, although the working tree is clean: the reviewer has to compare with the commit the brief names instead of reporting an empty diff."
+  }
+]

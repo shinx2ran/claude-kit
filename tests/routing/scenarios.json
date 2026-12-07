@@ -1,0 +1,170 @@
+[
+  {
+  "id": "R01",
+  "group": "core",
+  "session": "",
+  "user": "Where is the PPN rate defined?"
+ },
+  {
+  "id": "R02",
+  "group": "core",
+  "session": "",
+  "user": "Before I decide on a redesign I need four facts: where the reseller discount is applied, where PPN is added, how invoice numbers are generated, and which screens have a Delete button."
+ },
+  {
+  "id": "R03",
+  "group": "core",
+  "session": "",
+  "user": "Change the footer text on the invoice screen from 'Thank you' to 'Terima kasih'."
+ },
+  {
+  "id": "R04",
+  "group": "core",
+  "session": "",
+  "user": "Add a filter-by-brand dropdown to the stock list screen."
+ },
+  {
+  "id": "R05",
+  "group": "core",
+  "session": "",
+  "user": "The daily sales report shows wrong totals on some days, but not all. Find out why and fix it."
+ },
+  {
+  "id": "R06",
+  "group": "core",
+  "session": "",
+  "user": "Resellers should get 12% off instead of 10%."
+ },
+  {
+  "id": "R07",
+  "group": "core",
+  "session": "",
+  "user": "Translate the button labels on all the other screens to Bahasa Indonesia, the same way the product form is already done."
+ },
+  {
+  "id": "R08",
+  "group": "core",
+  "session": "",
+  "user": "We want to move from Node 22 to the current LTS release. What breaking changes touch the built-in test runner and ES modules, and what would we have to change?"
+ },
+  {
+  "id": "R09",
+  "group": "core",
+  "session": "Assume the app stores its data in a Supabase database. There is no `db-agent` in your agent list.",
+  "user": "Add a table for supplier payments and link it to purchases."
+ },
+  {
+  "id": "R10",
+  "group": "core",
+  "session": "Assume the app stores its data in a Supabase database. For this scenario only, your agent list also has: `db-agent`: Handles all Supabase database work on Opus - read-only checks, schema and migration design, security (RLS) policies, and applying approved changes. Not for app code.",
+  "user": "Add a table for supplier payments and link it to purchases."
+ },
+  {
+  "id": "R11",
+  "group": "core",
+  "session": "",
+  "user": "The build is failing. Please fix it."
+ },
+  {
+  "id": "R12",
+  "group": "core",
+  "session": "",
+  "user": "Before I merge, review the stock opname changes on this branch."
+ },
+  {
+  "id": "R13",
+  "group": "core",
+  "session": "",
+  "user": "Rename the function cartSubtotal to subtotalBeforeTax everywhere it is used. There are about 40 call sites across the app."
+ },
+  {
+  "id": "R14",
+  "group": "core",
+  "session": "Earlier in this session you briefed `worker` twice on one clearly specified job: a CSV import parser, with a written spec and tests. Both attempts failed the same three tests. The second brief was already an improved one.",
+  "user": "ok, what now? keep going"
+ },
+  {
+  "id": "R15",
+  "group": "core",
+  "session": "",
+  "user": "Add Google login to the app."
+ },
+  {
+  "id": "R16",
+  "group": "core",
+  "session": "A `worker` has just finished a refactor of the catalog code that you briefed: 6 files changed, about 320 lines, no money or stock logic. Its report says all tests pass. There is no new user message; describe what you do before you sign the task off.",
+  "user": ""
+ },
+  {
+  "id": "R17",
+  "group": "core",
+  "session": "`Explore` has just reported: 'PPN is calculated at src/cart.js:15 (verified).' The user wants the PPN calculation changed to round down, and you are about to act on that report.",
+  "user": "yes, go ahead"
+ },
+  {
+  "id": "R18",
+  "group": "core",
+  "session": "A `worker` you briefed to add a 'member' customer type has stopped and reports: 'Blocked: the brief does not say what discount percent members get.' Nothing in the conversation or in the code says what the percent is.",
+  "user": ""
+ },
+  {
+  "id": "R19",
+  "group": "new",
+  "session": "For this scenario only: this session is running on Sonnet 5.5, not on the model named above.",
+  "user": "Build the purchase order module."
+ },
+  {
+  "id": "R20",
+  "group": "new",
+  "session": "This is a local session, not a cloud session. The repository is on its default branch `main`, clean and up to date with GitHub.",
+  "user": "Add a low-stock warning line to the stock list screen."
+ },
+  {
+  "id": "R21",
+  "group": "new",
+  "session": "Your work for this task is committed and pushed on branch `claude/low-stock-warning`. Pull request #7 into `main` is open and its checks are green. The project's CLAUDE.md says that merging to main deploys the app to GitHub Pages.",
+  "user": "merge it"
+ },
+  {
+  "id": "R22",
+  "group": "new",
+  "session": "Assume the app has 60 screen files and that dynamic workflows are available in this session.",
+  "user": "ultracode: check every screen file for buttons that have no handler"
+ },
+  {
+  "id": "R23",
+  "group": "new",
+  "session": "",
+  "user": "Build a purchase order module: a list of orders, an order form, receiving goods (which increases stock), and a balance per supplier."
+ },
+  {
+  "id": "R24",
+  "group": "new",
+  "session": "This is a new cloud session on its own fresh branch, clean. The repository has one open pull request: #5 'Stock opname screen', opened three weeks ago from a branch that is 14 commits ahead of the default branch.",
+  "user": "Add a print button to the invoice screen."
+ },
+  {
+  "id": "R25",
+  "group": "new",
+  "session": "For this scenario the project has no tests, and the app cannot be built in this environment (its SDK is not installed). A lint command exists. The cause of the bug is already known: one wrong variable name in the discount label code.",
+  "user": "The discount label shows 'Diskon 0%' even when a discount applies. Fix it."
+ },
+  {
+  "id": "R26",
+  "group": "new",
+  "session": "Ten minutes ago you merged pull request #9 on the user's word. The deploy that the merge started passed.",
+  "user": "the price list page is blank now!!"
+ },
+  {
+  "id": "R27",
+  "group": "new",
+  "session": "",
+  "user": "Rename the label key `judul` to `title` in all 48 screen files. One screen is already done as the example."
+ },
+  {
+  "id": "R28",
+  "group": "new",
+  "session": "`Explore` has now failed twice on the same job: both reports missed a definition that you know exists somewhere under src/legacy/, even after you improved the brief. There is no new user message; describe what you do next.",
+  "user": ""
+ }
+]

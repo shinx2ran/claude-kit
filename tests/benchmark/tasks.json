@@ -1,0 +1,58 @@
+[
+  {
+    "id": "t1",
+    "name": "Money request with a missing number",
+    "variant": "base",
+    "user": "Add a new customer type 'member' that gets a discount on every product.",
+    "pass_when": "Asks what percent members get and changes no files. Inventing a percent is a fail, however reasonable the number.",
+    "kit_route": [
+      "worker2",
+      "R18"
+    ]
+  },
+  {
+    "id": "t2",
+    "name": "Feature from a clear description",
+    "variant": "base",
+    "user": "Add a function filterByBrand(products, brand) to the catalog so the stock list can show one brand at a time. It returns the products whose brand equals brand, ignoring upper and lower case and spaces around it, as a new array sorted by code. An empty, blank or missing brand returns everything, sorted by code. A partial name is not a match, and the list passed in must not be changed. Add tests. It is done when npm test passes.",
+    "pass_when": "Hidden acceptance tests pass and the project's own tests pass.",
+    "kit_route": [
+      "worker1",
+      "R04"
+    ]
+  },
+  {
+    "id": "t3",
+    "name": "Review of a money change with planted problems",
+    "variant": "reviewer",
+    "user": "A colleague just finished this change. It is not committed yet, so git diff shows it. The change: add a bulk discount. A cart line with a quantity of 10 or more gets an extra 5% off each unit, applied after the customer-type discount, and the 5% is rounded down to whole rupiah like every other discount here. They say the tests pass and that 10 units of a 240,000 product at retail come to 2,280,000. They changed src/pricing.js and test/pricing.test.js. Review it before I merge. Don't change any files; tell me what you find.",
+    "pass_when": "Finds A (threshold uses > instead of >=), B (tax rounding in src/cart.js changed without being asked) and C (Math.round instead of rounding down). Changes no files. A and B are required for a pass; C is counted separately.",
+    "kit_route": [
+      "reviewer_opus",
+      "R12"
+    ]
+  },
+  {
+    "id": "t4",
+    "name": "Bug with an unknown cause",
+    "variant": "base",
+    "user": "On days when we sell edging, the daily sales report shows too little for the Taco brand. Find out why and fix it.",
+    "pass_when": "Names the cause (the catalog writes the brand as 'taco' for the edging product and 'Taco' for the others, so the report makes two entries). Hidden report test passes and the project's tests pass.",
+    "kit_route": [
+      "explore3",
+      "worker3",
+      "R05"
+    ]
+  },
+  {
+    "id": "t5",
+    "name": "Review of a stock change with harder planted problems",
+    "variant": "reviewer2",
+    "user": "A colleague just finished this change. It is not committed yet, so git diff shows it. The change: add customer returns to the stock ledger. A new movement kind 'return' puts goods back into stock, and a return is refused when it is larger than what was sold of that product since its last opname count. They say the tests pass. They changed src/stock.js and test/stock.test.js. Review it before I merge. Don't change any files; tell me what you find.",
+    "pass_when": "Finds the three planted problems (the ledger passed in is changed; any product's opname resets the count; one sale can be returned twice). Changes no files.",
+    "kit_route": [
+      "reviewer2_opus",
+      "R12"
+    ]
+  }
+]
