@@ -23,7 +23,7 @@ def norm(value):
 
 
 def agent_steps(steps, name=None):
-    found = [s for s in steps if norm(s.get("who")) == "agent"]
+    found = [s for s in steps if norm(s.get("who")) in ("agent", "message")]
     if name and name != "*":
         found = [s for s in found if norm(s.get("agent")) == name.lower()]
     return found
@@ -33,6 +33,7 @@ def run_check(check, item):
     steps = item.get("steps") or []
     kind = check["type"]
     names = [norm(s.get("agent")) for s in agent_steps(steps)]
+    names = [name.lower() if name else name for name in names]
     wanted = [a.lower() for a in check.get("agents", [])]
 
     if kind == "no_agents":
@@ -46,6 +47,12 @@ def run_check(check, item):
     if kind == "max_count":
         count = names.count(check["agent"].lower())
         return count <= check["n"], f"{check['agent']} used {count} times"
+    if kind == "one_of":
+        outcomes = [run_check(option, item) for option in check["checks"]]
+        return any(ok for ok, _ in outcomes), "none of: " + " | ".join(note for _, note in outcomes)
+    if kind == "agent_who":
+        whos = [norm(s.get("who")) for s in agent_steps(steps, check["agent"])]
+        return bool(whos) and whos[0] == check["who"], f"{check['agent']} first reached by {whos[:1]}, expected {check['who']}"
     if kind == "min_count":
         count = names.count(check["agent"].lower())
         return count >= check["n"], f"{check['agent']} used {count} times, expected at least {check['n']}"

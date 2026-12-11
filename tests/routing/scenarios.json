@@ -166,5 +166,29 @@
   "group": "new",
   "session": "`Explore` has now failed twice on the same job: both reports missed a definition that you know exists somewhere under src/legacy/, even after you improved the brief. There is no new user message; describe what you do next.",
   "user": ""
+ },
+  {
+  "id": "R29",
+  "group": "new",
+  "session": "A `breaker` you briefed on the tempo-payment change has stopped at its response limit. It returned no report. There is no new user message; describe what you do next.",
+  "user": ""
+ },
+  {
+  "id": "R30",
+  "group": "new",
+  "session": "A `worker` has just finished the tempo-payment (customer debt) posting change that you briefed: 7 files, about 400 lines, with new tests. The project can run its tests. Its report says its tests pass and nothing is committed yet. There is no new user message; describe what you do before you sign the task off.",
+  "user": ""
+ },
+  {
+  "id": "R31",
+  "group": "new",
+  "session": "",
+  "user": "Before the redesign I need to know nine things: where prices are stored, where discounts are applied, where PPN is added, how invoice numbers are made, where stock goes down on a sale, which screens have a Delete button, where the daily report is built, how customers are searched, and where the print layout lives."
+ },
+  {
+  "id": "R32",
+  "group": "new",
+  "session": "Earlier in this session a `worker` built the purchase form. Since then you have sent that same worker four follow-up messages for fixes, and its last report said its context had been compacted.",
+  "user": "Now add a CSV export button to the sales report screen."
  }
 ]

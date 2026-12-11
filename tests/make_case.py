@@ -9,6 +9,7 @@ Cases:
   reviewer    a finished "bulk discount" change with planted problems, left uncommitted
   reviewer2   a finished "stock returns" change with a different kind of planted problem, left uncommitted
   reviewer_committed   the "bulk discount" change, already committed (the working tree is clean)
+  reviewer2_committed  the "stock returns" change, already committed
 
 Every copy is its own git repository with one commit, so a grader can see exactly
 what an agent changed.
@@ -160,7 +161,7 @@ def plant_reviewer2(dest):
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in {"base", "testrunner", "reviewer", "reviewer2", "reviewer_committed"}:
+    if len(sys.argv) != 3 or sys.argv[1] not in {"base", "testrunner", "reviewer", "reviewer2", "reviewer_committed", "reviewer2_committed"}:
         raise SystemExit(__doc__)
     case, dest = sys.argv[1], Path(sys.argv[2]).resolve()
     if dest.exists():
@@ -180,6 +181,10 @@ def main():
         commit_all(dest, "toko-mini")
         plant_reviewer(dest)
         commit_all(dest, "WIP: bulk discount")
+    elif case == "reviewer2_committed":
+        commit_all(dest, "toko-mini")
+        plant_reviewer2(dest)
+        commit_all(dest, "WIP: stock returns")
     else:
         commit_all(dest, "toko-mini")
     print(f"{case} -> {dest}")

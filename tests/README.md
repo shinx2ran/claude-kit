@@ -110,6 +110,33 @@ At the toy app's own size the kit costs **more** than one model alone (about 145
 
 The ultracode rows rest on one public measurement (a code review on Opus 5.5: $4.87 with ultracode against $1.20 without, both at the same effort) and on an assumed amount of extra thinking at ultracode's effort level. Treat them as "several times more", not as numbers.
 
+## Kit 2.1: turn limits (12 December 2026)
+
+Kit 2.1 applies the nine proposals of a note written by the session that built POS Indo HPL (`docs/notes/subagent-turn-limits.md` in that repository). That session measured 266 agent runs: 28% of its Opus reviewers that had to prove problems by test were cut off at 30 responses.
+
+What changed: a new `breaker` agent (Opus, 60 responses) for reviews that prove problems by test; every agent file now states its own limit and how to spend it; a stop at the limit is treated as normal; briefs for reviews carry a commit range and at most 3 attack areas; Explore briefs carry about 4 questions; a fresh agent replaces one that has had about 3 follow-ups.
+
+| Check | Result |
+|---|---|
+| Static check (now 22 checks) | 22 of 22. The new check C21 found one real gap on its first run: the optional database agent had a limit that its text did not state |
+| `breaker` on Opus, bulk-discount change | Reproduced all 3 planted problems with failing test output; deleted its test file; tree clean |
+| `breaker` on Opus, stock-returns change | Reproduced all 3 planted problems with failing test output; tree clean |
+| `reviewer` on Sonnet, bulk-discount change, from a commit range | Found all 3, read-only. One wrong line number in a side remark (`money.js:38`; the file has 18 lines) |
+| `worker` on Sonnet, bug fix | Pass, hidden test included; wrote the failing test first |
+| `Explore` on Haiku, call-path trace | Pass |
+| Routing scenarios on Opus (32), two runs | 31 of 32 each time; the four turn-limit scenarios passed in both. See below |
+
+The two routing runs:
+
+- **First run.** The one miss was a faulty check (R27 again; removed, as `routing/key.json` records). The run also showed something the key did not test: Opus sent a one-line discount change to `breaker`. The rule then got a size ("larger than about 30 lines"), and two scenarios gained a check for it.
+- **Second run, after that fix.** Small money changes went to `reviewer` on Opus and larger ones to `breaker`. The one miss was real but minor: in R04 the brief to Explore had no "Known facts" line.
+
+In both runs the session answered a stopped `breaker` with one "report now" message and no stronger model, committed before a review and gave a commit range, split nine questions over three Explore briefs, and started a fresh worker after four follow-ups.
+
+What these runs do not show is the thing the note is about. On the toy app every agent finished in about 6 responses, far from any limit, so nothing here says whether `breaker` at 60 ends the stops. That has to be counted in a real project: after about 20 `breaker` runs, how many stopped at the limit, and how early did the first test run.
+
+The counter hook in `optional/turn-counter/` was only run on sample input.
+
 ## What these checks can't show
 
 - **Paper routing is not live routing.** A model that writes down the right route may still drift in a long real session. The first real session on an app is the confirmation.

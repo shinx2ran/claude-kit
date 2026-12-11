@@ -7,6 +7,7 @@ Usage: python3 tests/grade_agents.py <run-folder>
 folder is a copy of the toy app. This script grades facts only:
 
   explore*, testrunner, docs, worker2*, plain_*_t1   no file may have changed
+  breaker*                                            no file may be left behind (its throwaway tests are deleted)
   repeater                                            the files must equal the expected translation
   worker1*, plain_*_t2                                hidden acceptance tests must pass
   worker3, plain_*_t4                                 hidden report test must pass
@@ -139,7 +140,7 @@ def grader_for(name):
             "t5": lambda case: grade_reviewer(case, "reviewer2"),
         }[task]
     kind = name.split("_")[0]
-    if name == "reviewer_committed" or kind.startswith("explore") or kind in {"testrunner", "docs", "worker2"}:
+    if name == "reviewer_committed" or kind.startswith("breaker") or kind.startswith("explore") or kind in {"testrunner", "docs", "worker2"}:
         return grade_unchanged
     if kind == "reviewer2":
         return lambda case: grade_reviewer(case, "reviewer2")
