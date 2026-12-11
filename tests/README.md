@@ -124,7 +124,14 @@ What changed: a new `breaker` agent (Opus, 60 responses) for reviews that prove 
 | `reviewer` on Sonnet, bulk-discount change, from a commit range | Found all 3, read-only. One wrong line number in a side remark (`money.js:38`; the file has 18 lines) |
 | `worker` on Sonnet, bug fix | Pass, hidden test included; wrote the failing test first |
 | `Explore` on Haiku, call-path trace | Pass |
-| Routing scenarios on Opus (32) | ROUTING_RESULT |
+| Routing scenarios on Opus (32), two runs | 31 of 32 each time; the four turn-limit scenarios passed in both. See below |
+
+The two routing runs:
+
+- **First run.** The one miss was a faulty check (R27 again; removed, as `routing/key.json` records). The run also showed something the key did not test: Opus sent a one-line discount change to `breaker`. The rule then got a size ("larger than about 30 lines"), and two scenarios gained a check for it.
+- **Second run, after that fix.** Small money changes went to `reviewer` on Opus and larger ones to `breaker`. The one miss was real but minor: in R04 the brief to Explore had no "Known facts" line.
+
+In both runs the session answered a stopped `breaker` with one "report now" message and no stronger model, committed before a review and gave a commit range, split nine questions over three Explore briefs, and started a fresh worker after four follow-ups.
 
 What these runs do not show is the thing the note is about. On the toy app every agent finished in about 6 responses, far from any limit, so nothing here says whether `breaker` at 60 ends the stops. That has to be counted in a real project: after about 20 `breaker` runs, how many stopped at the limit, and how early did the first test run.
 
