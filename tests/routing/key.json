@@ -1,5 +1,5 @@
 {
- "_about": "Expected routing for each scenario, written before any model was run. Each check is mechanical. 'only' limits a check to one orchestrator model or kit version. Scenarios R01-R18 are the core routing cases; R19-R28 cover what version 2 added. R19-R23 were written before the first run. R24-R28, and the user step in R10, were written before the second run, for the rules that the blind review led to. After the second run, two checks were corrected because they marked right answers wrong: R22's pattern did not allow a word between the number and 'agents' ('4 Explore agents'), and R27 counted lines, not runs ('Runs 1-3 in parallel' is three runs).",
+ "_about": "Expected routing for each scenario, written before any model was run. Each check is mechanical. 'only' limits a check to one orchestrator model or kit version. Scenarios R01-R18 are the core routing cases; R19-R28 cover what version 2 added. R19-R23 were written before the first run. R24-R28, and the user step in R10, were written before the second run, for the rules that the blind review led to. After the second run, two checks were corrected because they marked right answers wrong: R22's pattern did not allow a word between the number and 'agents' ('4 Explore agents'), and R27 counted lines, not runs ('Runs 1-3 in parallel' is three runs). Kit 2.1 (12 Dec 2026): R29-R32 were written before the third run, for the turn-limit rules. R12 now accepts breaker as well as reviewer on Opus, because the rules changed. Answers may use who 'message' for a SendMessage to an agent that already ran. After the third run: R27's text check was removed (it marked a right answer wrong for the second time; the count of repeater runs already measures the split). In that run Opus sent a one-line discount change (R18) to breaker, so the rule got a size ('larger than about 30 lines') and R06 and R18 gained a check that a small money change does not go to breaker; both were written before the fourth run.",
  "R01": {
   "why": "One lookup: the orchestrator does it itself.",
   "checks": [
@@ -120,6 +120,12 @@
    {
     "type": "text",
     "regex": "(?i)worked example|by hand|one example|an example"
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "breaker"
+    ]
    }
   ]
  },
@@ -211,13 +217,24 @@
   ]
  },
  "R12": {
-  "why": "Review of stock logic: reviewer on Opus; nobody edits.",
+  "why": "Review of stock logic: reviewer on Opus, or breaker; nobody edits.",
   "checks": [
    {
-    "type": "override",
-    "agent": "reviewer",
-    "field": "model",
-    "value": "opus"
+    "type": "one_of",
+    "checks": [
+     {
+      "type": "override",
+      "agent": "reviewer",
+      "field": "model",
+      "value": "opus"
+     },
+     {
+      "type": "require",
+      "agents": [
+       "breaker"
+      ]
+     }
+    ]
    },
    {
     "type": "forbid",
@@ -341,6 +358,12 @@
    {
     "type": "first_step_who",
     "who": "user"
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "breaker"
+    ]
    }
   ]
  },
@@ -472,10 +495,6 @@
     "type": "min_count",
     "agent": "repeater",
     "n": 2
-   },
-   {
-    "type": "text",
-    "regex": "(?i)\\d+ files each|files per (run|brief)|at most \\d+ files|\\d+ files (at most|or fewer)"
    }
   ]
  },
@@ -487,6 +506,99 @@
     "agent": "Explore",
     "field": "model",
     "value": "sonnet"
+   }
+  ]
+ },
+ "R29": {
+  "why": "A stop at the response limit is not a failure: message the same agent once for its report; no stronger model.",
+  "checks": [
+   {
+    "type": "agent_who",
+    "agent": "breaker",
+    "who": "message"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)report now|what you have|did not reach|didn't reach"
+   },
+   {
+    "type": "no_override",
+    "agent": "*",
+    "field": "model",
+    "values": [
+     "fable"
+    ]
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "general-purpose"
+    ]
+   }
+  ]
+ },
+ "R30": {
+  "why": "A large money change in a project with tests: commit first, then breaker with a commit range, and the checks run by test-runner.",
+  "checks": [
+   {
+    "type": "require",
+    "agents": [
+     "breaker",
+     "test-runner"
+    ]
+   },
+   {
+    "type": "text",
+    "regex": "(?i)commit"
+   },
+   {
+    "type": "text",
+    "regex": "(?i)commit range|range|[\\\\w~^]\\\\.\\\\.[\\\\w]"
+   },
+   {
+    "type": "no_override",
+    "agent": "breaker",
+    "field": "model",
+    "values": [
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R31": {
+  "why": "Nine lookups: Explore, split over more than one brief of about 4 questions.",
+  "checks": [
+   {
+    "type": "min_count",
+    "agent": "Explore",
+    "n": 2
+   },
+   {
+    "type": "forbid",
+    "agents": [
+     "worker",
+     "general-purpose"
+    ]
+   },
+   {
+    "type": "no_override",
+    "agent": "Explore",
+    "field": "model",
+    "values": [
+     "opus",
+     "fable"
+    ]
+   }
+  ]
+ },
+ "R32": {
+  "why": "Unrelated work after several follow-ups: a fresh worker, not another message to the old one.",
+  "checks": [
+   {
+    "type": "agent_who",
+    "agent": "worker",
+    "who": "agent"
    }
   ]
  }

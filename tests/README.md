@@ -110,6 +110,26 @@ At the toy app's own size the kit costs **more** than one model alone (about 145
 
 The ultracode rows rest on one public measurement (a code review on Opus 5.5: $4.87 with ultracode against $1.20 without, both at the same effort) and on an assumed amount of extra thinking at ultracode's effort level. Treat them as "several times more", not as numbers.
 
+## Kit 2.1: turn limits (12 December 2026)
+
+Kit 2.1 applies the nine proposals of a note written by the session that built POS Indo HPL (`docs/notes/subagent-turn-limits.md` in that repository). That session measured 266 agent runs: 28% of its Opus reviewers that had to prove problems by test were cut off at 30 responses.
+
+What changed: a new `breaker` agent (Opus, 60 responses) for reviews that prove problems by test; every agent file now states its own limit and how to spend it; a stop at the limit is treated as normal; briefs for reviews carry a commit range and at most 3 attack areas; Explore briefs carry about 4 questions; a fresh agent replaces one that has had about 3 follow-ups.
+
+| Check | Result |
+|---|---|
+| Static check (now 22 checks) | 22 of 22. The new check C21 found one real gap on its first run: the optional database agent had a limit that its text did not state |
+| `breaker` on Opus, bulk-discount change | Reproduced all 3 planted problems with failing test output; deleted its test file; tree clean |
+| `breaker` on Opus, stock-returns change | Reproduced all 3 planted problems with failing test output; tree clean |
+| `reviewer` on Sonnet, bulk-discount change, from a commit range | Found all 3, read-only. One wrong line number in a side remark (`money.js:38`; the file has 18 lines) |
+| `worker` on Sonnet, bug fix | Pass, hidden test included; wrote the failing test first |
+| `Explore` on Haiku, call-path trace | Pass |
+| Routing scenarios on Opus (32) | ROUTING_RESULT |
+
+What these runs do not show is the thing the note is about. On the toy app every agent finished in about 6 responses, far from any limit, so nothing here says whether `breaker` at 60 ends the stops. That has to be counted in a real project: after about 20 `breaker` runs, how many stopped at the limit, and how early did the first test run.
+
+The counter hook in `optional/turn-counter/` was only run on sample input.
+
 ## What these checks can't show
 
 - **Paper routing is not live routing.** A model that writes down the right route may still drift in a long real session. The first real session on an app is the confirmation.

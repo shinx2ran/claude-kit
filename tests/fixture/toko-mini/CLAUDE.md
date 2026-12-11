@@ -12,6 +12,14 @@ Small sales helper for a building-materials store: prices, cart totals, invoices
 - Test: `npm test`
 - Run one test file: `node --test test/money.test.js`
 
+## Throwaway tests for reviewers
+
+- Where they go: `test/tmp_<name>.test.js`
+- Start from: `test/stock.test.js` (imports and a small ledger helper)
+- Run one file: `node --test test/tmp_<name>.test.js`
+- See its output: it prints to the terminal; failing assertions show both values
+- Clean up: delete only the files you created, by name
+
 ## Where things are
 
 | Folder | What's in it |

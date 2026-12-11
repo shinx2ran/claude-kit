@@ -21,6 +21,7 @@ Sonnet and Haiku never run the session itself. If a session starts on one of the
 | docs-researcher | Sonnet · medium | Looks up library and API docs |
 | worker | Sonnet · medium | Makes the changes (Opus when a job fails twice) |
 | reviewer | Sonnet · high | Fresh-eyes check (Opus for money and stock logic) |
+| breaker | Opus · high | Tries to break a money, stock or security change and proves each problem with a test |
 | general-purpose | Sonnet · medium | Fallback when none of the above fits |
 | db-agent *(optional)* | Opus · high | All Supabase work, through its own connection |
 
@@ -46,13 +47,14 @@ The kit is active from the next session **after that pull request is merged**: a
 
 | Path | What it is |
 |---|---|
-| `kit/agents/` | The 7 agent files |
+| `kit/agents/` | The 8 agent files |
 | `kit/rules/` | The 3 rules files the session follows |
 | `kit/settings.json` | One permission rule: no forks (a fork runs on the session's model) |
 | `kit/templates/project-CLAUDE.md` | Template the session uses to write an app's `CLAUDE.md` |
 | `kit/VERSION` | The kit's version, copied into each app as `.claude/kit-version` |
 | `install.sh` | Copies `kit/` into the current repository's `.claude/`, keeping the app's own settings and agents |
 | `optional/db-agent.md` | Supabase agent. Not installed by default; see `docs/REFERENCE.md` |
+| `optional/turn-counter/` | A hook that tells an agent when its run is nearly over. Not tested, not installed; see `docs/REFERENCE.md` |
 | `docs/REFERENCE.md` | Daily use, prices, Fable or Opus, tuning, workflows, Supabase |
 | `tests/` | The kit's own checks: a static check, routing scenarios with an answer key, and agent test cases on a toy app. See `tests/README.md` |
 

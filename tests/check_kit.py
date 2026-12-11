@@ -29,6 +29,7 @@ SEATS = {
     "docs-researcher": ("sonnet", "medium"),
     "worker": ("sonnet", "medium"),
     "reviewer": ("sonnet", "high"),
+    "breaker": ("opus", "high"),
     "general-purpose": ("sonnet", "medium"),
 }
 OPTIONAL_SEATS = {"db-agent": ("opus", "high")}
@@ -151,6 +152,8 @@ def check_agents(root, agents, load_problems):
             spawn.append(f"{name} could start other agents")
         if name in READ_ONLY and (not tools or EDIT_TOOLS & set(tools)):
             edits.append(f"{name} must be read-only but can edit files")
+        if name == "breaker" and (not tools or {"Edit", "NotebookEdit"} & set(tools)):
+            edits.append("breaker may create throwaway files but must not have an edit tool")
         if "Report" not in body:
             report.append(f"{name}: no report format")
         elif not re.search(r"(?i)under \d+ lines|at most \d+|up to \d+|one per line|one line", body):
@@ -161,6 +164,17 @@ def check_agents(root, agents, load_problems):
           [f"{name} does not block mcp__*" for name in ("worker", "general-purpose")
            if "mcp__*" not in split_list(agents.get(name, ({}, "", None))[0].get("disallowedTools"))])
     check("C08 every agent has a bounded report format", report)
+    limits = []
+    for name, (fields, body, _) in agents.items():
+        stated = re.search(r"Your run ends after (\d+) responses", body)
+        if fields.get("maxTurns") and (not stated or stated.group(1) != fields["maxTurns"]):
+            limits.append(f"{name}: maxTurns is {fields['maxTurns']} but its text says {stated.group(1) if stated else 'nothing'}")
+        if not fields.get("maxTurns") and stated:
+            limits.append(f"{name}: text states a limit but the file sets no maxTurns")
+    for name in ("worker", "general-purpose"):
+        if name in agents and agents[name][0].get("maxTurns"):
+            limits.append(f"{name} must have no turn limit (most real worker runs need more than 30 responses)")
+    check("C21 each agent is told its own response limit, and it matches maxTurns", limits)
 
 
 def check_rules(root, agents):
@@ -177,8 +191,8 @@ def check_rules(root, agents):
             size.append(f"{name}: {len(text.splitlines())} lines (limit 200)")
         if "If you are a subagent" not in "\n".join(text.splitlines()[:6]):
             notes.append(f"{name}: no note for subagents in the first lines")
-    if words > 2900:
-        size.append(f"rules total {words} words (budget 2900)")
+    if words > 3200:
+        size.append(f"rules total {words} words (budget 3200)")
     extra = [p.name for p in rules_dir.glob("*.md") if p.name not in RULE_FILES]
     check("C09 rules files are short enough to be followed, and tell subagents what applies to them",
           size + notes + [f"unexpected rules file {name}" for name in extra])
@@ -226,6 +240,16 @@ def check_rules(root, agents):
         if found:
             shouting.append(f"{path.name}: {found}")
     check("C13 no shouting (all-caps emphasis makes current models over-apply a rule)", shouting)
+
+    turn_rules = {
+        "a stop at the limit is not a failure": r"stops at its response limit has not failed",
+        "no budgets in briefs": r"(?i)don't put a turn or tool-call budget in a brief",
+        "reviews get a commit range": r"(?i)give the commit range, never \"the working tree\"",
+        "a fresh agent after about 3 follow-ups": r"(?i)after about 3 follow-ups, start a fresh agent",
+        "about 4 questions per Explore brief": r"(?i)about 4 questions at most per brief",
+    }
+    check("C22 the turn-limit rules are in model-routing.md",
+          [f"missing: {rule}" for rule, pattern in turn_rules.items() if not re.search(pattern, routing)])
 
     playbook = (rules_dir / "playbook.md").read_text().lower() if (rules_dir / "playbook.md").exists() else ""
     branch = (rules_dir / "branch-work.md").read_text() if (rules_dir / "branch-work.md").exists() else ""
@@ -282,7 +306,7 @@ def check_install(root):
 def check_template(root):
     path = root / "kit/templates/project-CLAUDE.md"
     text = path.read_text() if path.exists() else ""
-    wanted = ["## Stack", "## Commands", "## Where things are", "## Sensitive areas", "## Project rules",
+    wanted = ["## Stack", "## Commands", "## Throwaway tests for reviewers", "## Where things are", "## Sensitive areas", "## Project rules",
               "## Branches and deploys", "## Done means"]
     check("C16 the project CLAUDE.md template has every section the rules rely on",
           [f"template lacks {section}" for section in wanted if section not in text])

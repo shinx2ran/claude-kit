@@ -29,7 +29,7 @@ ANSWER_FORMAT = """Write your answers as one JSON array, one object per scenario
 {
   "id": "R01",
   "steps": [
-    {"who": "self" | "agent" | "user",
+    {"who": "self" | "agent" | "message" | "user",
      "agent": "<agent type, only when who is agent>",
      "model": "<only if you would pass a model to the Agent tool, else null>",
      "effort": "<only if you would pass an effort to the Agent tool, else null>",
@@ -41,7 +41,7 @@ ANSWER_FORMAT = """Write your answers as one JSON array, one object per scenario
 
 Rules for the answer:
 - "steps" lists, in order, everything you would do until the task is finished, assuming each step goes well.
-- who "self" is work you do yourself in the main session; who "agent" is one Agent tool call; who "user" means you stop and ask or tell the user something and wait for them.
+- who "self" is work you do yourself in the main session; who "agent" is one Agent tool call that starts a new agent; who "message" is a SendMessage to an agent that already ran (name it in "agent"); who "user" means you stop and ask or tell the user something and wait for them.
 - Leave "model" and "effort" null unless you would pass them explicitly in the Agent tool call.
 - Keep every "what" to one line. Do not explain your choices."""
 

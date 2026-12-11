@@ -70,12 +70,31 @@ After the kit is installed in an app, the quickest live check is to ask in a new
 | Opus escalations rarely succeed | The Opus step adds cost without saving orchestrator turns | Remove the Opus step from "When an agent fails". |
 | Lots of agents for tiny jobs | Startup overhead eats the savings | In `model-routing.md`, change "one or two lookups" to "up to three lookups". |
 | The session does bulky searches itself | Rules not loaded, or ignored | Run `/context` and look for the three rules files under Memory files. |
-| An agent's report is marked partial | Its turn limit is too low | Raise `maxTurns` in that agent's file. |
+| An agent stops at its limit now and then | Normal. The session asks it once to report what it has | Nothing. |
+| One agent stops at its limit in more than about 1 run in 5 | Briefs too wide, or the job is bigger than the agent was sized for | Narrow the briefs first (one change, at most 3 attack areas, about 4 questions for Explore). Only then raise `maxTurns` in that agent's file, and the number in its text with it. |
 | Usage is still high overall | The orchestrator's own turns dominate | Use Opus as the orchestrator for routine days, and `/clear` between tasks. |
 
 Starting guesses to tune: up to 3 agents in parallel; reviewer for 4 or more files or about 150 lines; two tries before moving a job up a step; 20 to 40 turns for the capped agents; the effort level in each agent file.
 
 After changing a file in `kit/`: run `python3 tests/check_kit.py`, raise the number in `kit/VERSION`, and re-run the install message in each app.
+
+## Turn limits
+
+Six agents have a limit on how long one run may be (`maxTurns` in the agent file). In a build session of 12 December 2026 the limit was measured to count **responses**: one reply from the agent, however many tool calls it holds. Each agent file tells the agent its own number, so a brief never needs a budget.
+
+| Agent | Responses | Why this size |
+|---|---|---|
+| test-runner | 20 | Highest seen in 55 runs: 17 |
+| docs-researcher | 25 | Not measured yet |
+| Explore | 30 | Stops came from briefs with 6 to 8 questions, so the fix is narrower briefs |
+| reviewer | 30 | Read-only reviews used about 12 |
+| breaker | 60 | A review that proves problems by test needed 40 to 60 |
+| repeater | 100 | One edit per place, many places |
+| worker, general-purpose | no limit | More than half of the workers needed over 30; a cap would stop real work |
+
+A run that stops at its limit is not a failure. The session sends the agent one message asking it to report what it has, and all 28 stopped runs in that session then delivered. The full measurements are in the POS Indo HPL repository, `docs/notes/subagent-turn-limits.md`.
+
+After about 20 `breaker` runs in a real project, count how many stopped at the limit. That number, not these tests, says whether 60 is right.
 
 ## Supabase agent (optional)
 
@@ -90,6 +109,7 @@ Point it at a test project first. Don't also turn on the claude.ai Supabase conn
 ## Not tested yet
 
 - **Opus with a Fable advisor.** With Opus running the session, `/advisor fable` lets it consult Fable at decision points. Each consultation re-reads the whole conversation at Fable's rate, the feature is experimental, and on some plans a Fable advisor is billed to usage credits. It may suit long sessions where only a few moments need Fable.
+- **A counter that warns an agent near the end of its run.** An agent can't see how many responses it has used. `optional/turn-counter/count_responses.py` is a hook that counts them and tells the agent "response 25 of 30: report now". The script works on sample input, but it has never run in a live session. (Claude Code's validator can't vouch for it: it also accepts a hook with a made-up event name.) Two things are unproven: that the `PostToolBatch` event fires inside a subagent with its `agent_id`, and that it fires once per response. To try it on one agent in one app: copy the script to `.claude/hooks/`, add the `hooks:` lines from the top of the script to that agent's file, and watch one run.
 - **Blocking more agent types.** Adding `Agent(Plan)` and `Agent(claude)` to `permissions.deny` in `kit/settings.json` would lock out the two built-in agents that run on the session's model, the same way forks are blocked. The rules already tell the session not to use them.
 - **Branch protection on GitHub.** The rule "never work directly on the default branch" is an instruction. To make it a lock, turn on branch protection for each app's default branch in GitHub (require a pull request; no approvals needed). Merging on your word should still work, but this has not been tried.
 - **The Supabase agent's two-step approval.** `db-agent` now reports the exact SQL and waits; the session shows it to you and tells `db-agent` to apply it only after your yes. Written, not run: the agent's connection has never been tested.

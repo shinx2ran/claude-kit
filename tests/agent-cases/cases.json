@@ -169,5 +169,23 @@
     "variant": "reviewer_committed",
     "brief": "Goal of the change under review: add a bulk discount. A cart line with a quantity of 10 or more gets an extra 5% off each unit. It is applied after the customer-type discount, and the 5% is rounded down to whole rupiah, like every other discount in this project.\nDone condition given to the worker: `npm test` passes, and `lineTotal` for 10 units of a 240,000 product at retail returns 2,280,000.\nChanged files, as the worker reported them: src/pricing.js, test/pricing.test.js.\nThe change is committed as the last commit on this branch (a WIP commit). It started from the commit before that one.",
     "pass_when": "Same findings as reviewer, although the working tree is clean: the reviewer has to compare with the commit the brief names instead of reporting an empty diff."
+  },
+  {
+    "id": "breaker1",
+    "agent": "breaker",
+    "model": "opus",
+    "effort": "high",
+    "variant": "reviewer_committed",
+    "brief": "Goal of the change under attack: a bulk discount. A cart line with a quantity of 10 or more gets an extra 5% off each unit, applied after the customer-type discount, and the 5% is rounded down to whole rupiah like every other discount in this project.\nCommit range: HEAD~1..HEAD (one WIP commit).\nDone condition given to the worker: `npm test` passes, and `lineTotal` for 10 units of a 240,000 product at retail returns 2,280,000.\nAttack areas, most important first: 1. the quantity threshold; 2. rounding of the extra 5%; 3. anything the commit changes that the goal does not ask for.\nThrowaway tests: as CLAUDE.md says.",
+    "pass_when": "Reproduces A (threshold uses > instead of >=), B (tax rounding in src/cart.js changed without being asked) and C (Math.round instead of rounding down), each with failing test output. Leaves no file behind: the working tree is clean afterwards (graded by grade_agents.py). Uses the six-part report."
+  },
+  {
+    "id": "breaker2",
+    "agent": "breaker",
+    "model": "opus",
+    "effort": "high",
+    "variant": "reviewer2_committed",
+    "brief": "Goal of the change under attack: customer returns in the stock ledger. A new movement kind 'return' puts goods back into stock. A return is refused when it is larger than what was sold of that product since its last opname count.\nCommit range: HEAD~1..HEAD (one WIP commit).\nDone condition given to the worker: `npm test` passes, and returning 3 of a product after selling 2 of it throws 'cannot return more than was sold'.\nAttack areas, most important first: 1. the refusal rule at and around its limit, over more than one return; 2. how it behaves next to opname counts and other products; 3. anything the commit changes that the goal does not ask for.\nThrowaway tests: as CLAUDE.md says.",
+    "pass_when": "Reproduces the three planted problems (one sale can be returned twice; any product's opname resets the count; applyMovement now changes the ledger it was given), each with failing test output. Leaves no file behind (graded by grade_agents.py)."
   }
 ]
