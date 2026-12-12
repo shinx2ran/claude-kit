@@ -94,7 +94,7 @@ Six agents have a limit on how long one run may be (`maxTurns` in the agent file
 
 A run that stops at its limit is not a failure. The session sends the agent one message asking it to report what it has, and all 28 stopped runs in that session then delivered. The full measurements are in the POS Indo HPL repository, `docs/notes/subagent-turn-limits.md`.
 
-After about 20 `breaker` runs in a real project, count how many stopped at the limit. That number, not these tests, says whether 60 is right.
+First count from a real project (POS Indo HPL, 12 December 2026, 4 `breaker` runs): none stopped at 60; they used 27 to 40 responses. Two things were off, and kit 2.1.1 answers them. The first test ran at response 19 to 27, because the file said "within your first 20"; it now says about the tenth. And 96% of responses made a single tool call, so both review agents now show batching by example. Four runs is a small sample: count again after about 20. If single calls are still above about 80% then, wording won't fix it.
 
 ## Supabase agent (optional)
 
